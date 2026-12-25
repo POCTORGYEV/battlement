@@ -1,0 +1,12 @@
+on: [push, pull_request_target]
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4          # SG-CFG-008 (unpinned)
+        with:
+          ref: ${{ github.event.head_ref }}   # SG-CFG-007
+      - name: greet the PR author
+        run: |
+          echo "Thanks for ${{ github.event.pull_request.title }}"

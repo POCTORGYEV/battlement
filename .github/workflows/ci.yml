@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install .
+      - name: Run test suite (stdlib unittest)
+        run: python -m unittest discover -s tests -v
+
+  self-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install .
+      # `src` only: test fixtures intentionally contain planted findings.
+      - name: Scan ourselves (dogfood, gate at high)
+        run: battlement src --fail-on high
+      - name: SARIF artifact
+        if: always()
+        run: |
+          battlement src --format sarif > self-scan.sarif || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: self-scan
+          path: self-scan.sarif

@@ -1,0 +1,6 @@
+services:
+  web:
+    image: nginx:1.25
+    privileged: true            # SG-CFG-001
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock"   # SG-CFG-002
